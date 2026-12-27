@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>책 한눈에</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d2b33">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#0d2b33;color:#f4f0df;font:19px/1.7 'IBM Plex Sans KR','Malgun Gothic',sans-serif;word-break:keep-all}
+main{max-width:520px;margin:auto;padding:64px 24px}
+.id{display:flex;gap:22px;align-items:center;margin-bottom:26px}.id img{width:112px;height:112px;border-radius:26px;box-shadow:0 0 0 1px #2b525b}
+h1{font:700 36px/1.25 'Gowun Batang','Batang',serif;margin:0}p{margin:0 0 20px}
+button{width:100%;min-height:62px;border:0;border-radius:31px;background:#ff9a86;color:#1d1512;font:inherit;font-weight:700;font-size:21px;cursor:pointer}
+.card{background:#f4f0df;color:#14282d;border-radius:8px;padding:20px 24px}.card b{display:block;margin-bottom:6px}ol{margin:0;padding-left:1.3em}
+:focus-visible{outline:3px solid #ffc2b5;outline-offset:3px}
+</style></head><body><main id="m" hidden>
+<div class="id"><img src="../icon-512.png" alt="책 세 권과 달이 그려진 앱 아이콘"><h1>책 한눈에</h1></div>
+<p id="say" role="status">설치 준비를 하고 있습니다.</p>
+<button type="button" id="go" hidden>바탕화면에 앱 설치하기</button>
+<div class="card" id="how" hidden><b>이렇게 설치하세요</b><ol><li>크롬 오른쪽 위 점 세 개를 누릅니다.</li><li>"전송, 저장, 공유"에서 "페이지를 앱으로 설치"를 누릅니다.</li><li>"설치"를 누릅니다.</li></ol></div>
+</main><script>
+{
+const APP='https://claude.ai/artifact/FxXEWZiT1svJsXttFipNhu',$=i=>document.getElementById(i),say=t=>$('say').textContent=t;
+if(matchMedia('(display-mode: standalone)').matches||location.search==='?app=1')location.replace(APP);
+else{
+ let ask;$('m').hidden=false;
+ const t=setTimeout(()=>{say('단추가 나오지 않으면 아래 순서대로 해 주세요. 이미 설치하셨다면 바탕화면에서 "책 한눈에"를 열면 됩니다.');$('how').hidden=false},4000);
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;clearTimeout(t);$('how').hidden=true;$('go').hidden=false;say('단추를 누르고 "설치"를 고르면 바탕화면에 이 아이콘이 생깁니다.')});
+ $('go').onclick=async()=>{if(!ask)return;ask.prompt();const r=await ask.userChoice;ask=null;$('go').hidden=true;if(r.outcome!=='accepted')say('설치를 취소했습니다. 다시 하려면 이 화면을 새로 열어 주세요.')};
+ addEventListener('appinstalled',()=>{$('go').hidden=$('how').hidden=true;say('설치했습니다. 바탕화면에서 "책 한눈에"를 열어 보세요.')});
+}
+}
+</script></body></html>
