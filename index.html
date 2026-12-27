@@ -119,7 +119,7 @@ function draw(){const h=location.hash.slice(1),b=D.find(x=>x.id===h),r=b||TAB[h]
  $('m').replaceChildren(...(b?(b.names?cmp(b):book(b)):TAB[r]()).filter(Boolean));scrollTo(0,b?0:Y[r]||0)}
 addEventListener('scroll',()=>{if(at!==null&&location.hash.slice(1)===at)Y[at]=scrollY},{passive:true});
 for(const e of document.querySelectorAll('nav button'))e.onclick=()=>{Y[e.dataset.go]=0;at===e.dataset.go?scrollTo(0,0):go(e.dataset.go)};
-$('ask').onclick=()=>go('find');addEventListener('hashchange',draw);
+$('ask').onclick=()=>window.open(APP,'_blank','noopener');addEventListener('hashchange',draw);
 const size=on=>{$('m').style.zoom=on?1.2:1;$('big').textContent=on?'글자 보통':'글자 크게';$('big').setAttribute('aria-pressed',on)};let on=st.get('big')==='1';
 $('big').onclick=()=>{on=!on;st.set('big',on?'1':'');size(on)};
 size(on);draw();
