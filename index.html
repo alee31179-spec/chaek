@@ -35,6 +35,8 @@ nav button{border:0;border-radius:8px;min-height:56px;padding:4px;font-size:14px
 .hd h2{overflow-wrap:anywhere}input[type=text],.ask{font:inherit;color:var(--ink);background:var(--field);border:2px solid var(--ink);border-radius:8px;height:56px;padding:0 16px;width:100%}input::placeholder{color:var(--soft);opacity:1}.ask{color:var(--soft);font-weight:400;text-align:left;display:flex;align-items:center;gap:12px;margin:4px 0 14px;border-width:1.5px}
 form .r{margin:12px 0 14px}.r .go,.r .sub,.pick{flex:1 1 140px}.pick{position:relative;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--soft);border-radius:25px;min-height:50px;font-weight:700;font-size:16px;cursor:pointer}.pick input,.seg input{position:absolute;opacity:0;width:1px;height:1px}.pick:focus-within,.seg label:focus-within{outline:3px solid var(--blue);outline-offset:3px}
 .seg{border:0;padding:0;margin:0 0 28px;display:flex;align-items:center;gap:4px}.seg legend{float:left;margin-right:8px;color:var(--soft)}.seg label{position:relative;min-height:44px;padding:0 13px;display:flex;align-items:center;border-radius:22px;cursor:pointer}.seg label:has(:checked){background:var(--pale);font-weight:700}
+.chk label{position:relative;display:flex;align-items:center;gap:14px;min-height:54px;border-bottom:1px solid var(--line);cursor:pointer;font-weight:700}.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--btn)}
+.recs>div{padding:4px 0 20px;margin-bottom:18px;border-bottom:1px solid var(--line)}.recs b{font-size:19px}.recs button{margin-top:12px}
 .steps{scroll-margin-top:12px}.steps img{display:block;max-width:150px;max-height:180px;border-radius:4px;margin-bottom:12px}
 .hd{display:flex;gap:20px;align-items:flex-end}.hd svg{width:112px;flex:none}.hd h2{font-size:clamp(27px,8vw,40px)}
 main{padding-block:26px 130px}section{margin-top:38px}main>section:first-child{margin-top:0}
@@ -113,7 +115,54 @@ function find(){const box=el('div'),q=el('input',{id:'bq',type:'text',maxLength:
  return [el('h2',{textContent:'책 찾기'}),el('p',{className:'meta',style:'margin:6px 0 18px',textContent:'이름을 적거나 표지 사진을 고르세요.'}),form,box]}
 const empty=t=>el('p',{className:'meta',textContent:t});
 const shelf=()=>[el('h2',{textContent:'책장'}),el('section',{className:'covers',style:'margin-top:22px'},...books.map((b,i)=>el('button',{type:'button',onclick:()=>go(b.id)},cover(i),el('b',{textContent:nm(b)}),el('span',{textContent:b.author}))))];
-const compare=()=>[el('h2',{textContent:'책 비교'}),el('section',{className:'list',style:'margin-top:14px'},...(cmps.length?cmps.map(row):[empty('아직 비교한 책이 없습니다.')]))];
+const cut=(x,keys)=>{const s={};let k='';for(const l of x.replace(/\*\*/g,'').split(/\r?\n/)){const m=l.match(/^[\s#>]*\[([^\]]+)\]\s*:?\s*(.*)$/);if(m&&keys.includes(m[1].trim())){k=m[1].trim();s[k]=m[2]?[m[2]]:[]}else if(k&&l.trim())s[k].push(l.trim())}return s};
+const cells=l=>l.replace(/^([-•*·]|\d+[.)])\s+/,'').replace(/^\||\|$/g,'').split('|').map(v=>v.trim()),rule=l=>/^[\s|:\-]+$/.test(l);
+// AI에 부탁 글을 보내고 답을 받아 적는 묶음. save가 문장을 돌려주면 그 문장을 알림으로 보여 줌
+function hand(title,text,label,save){const paste=el('textarea',{maxLength:30000,placeholder:'AI의 답을 여기에 붙여 넣으세요.'});paste.setAttribute('aria-label','AI의 답');
+ return el('div',{className:'hand'},el('div',{className:'easy steps'},el('h3',{textContent:title}),P('버튼을 누르면 AI가 열립니다. 부탁 글도 복사되니, 입력칸이 비어 있으면 길게 눌러 붙여 넣으세요.')),
+  el('div',{className:'r',style:'margin:16px 0 26px'},...[['ChatGPT','https://chatgpt.com/?q='],['Claude','https://claude.ai/new?q=']].map(([n,u],i)=>el('button',{type:'button',className:i?'sub':'go',textContent:n+'로 받기',onclick(){copy(text);window.open(u+encodeURIComponent(text),'_blank','noopener')}}))),
+  el('p',{className:'note',style:'margin-bottom:10px',textContent:'AI의 답을 모두 복사해서 돌아온 뒤 붙여 넣으세요. 이 휴대폰에만 저장됩니다.'}),paste,
+  el('div',{className:'r',style:'margin-top:14px'},el('button',{type:'button',className:'go keep',textContent:label,onclick(){const bad=save(paste.value.trim());if(bad){toast(bad);paste.focus()}}})))}
+const gist=b=>`《${nm(b)}》${b.author?` (${b.author})`:''}: ${b.oneLine||(b.raw||'').slice(0,300)}${A(b.points).length?' 핵심: '+b.points.map(p=>p.h).join(', '):''}`;
+const askCmp=l=>`아래 책들을 한국어로 쉽게 비교해 주세요. 책의 문장을 그대로 옮기지 말고, 모르는 내용은 지어내지 마세요.
+
+${l.map(gist).join('\n')}
+
+꾸밈 없이 아래 형식 그대로만 답해 주세요. 표의 칸은 | 로 나누고, 책 순서는 ${l.map(nm).join(', ')} 순서를 지켜 주세요.
+
+[한 줄] 가장 큰 차이 한 문장
+[공통점] 두 문장
+[비교]
+핵심 주장 | ${l.map(()=>'내용').join(' | ')}
+다루는 내용 | ${l.map(()=>'내용').join(' | ')}
+실천 방법 | ${l.map(()=>'내용').join(' | ')}
+읽기 난이도 | ${l.map(()=>'내용').join(' | ')}
+[이런 분께] ${l.map(()=>'어울리는 사람').join(' | ')}
+[순서] 어느 책부터 읽으면 좋은지와 이유`;
+const ids=()=>{try{return A(JSON.parse(st.get('cw')||'[]')).filter(i=>books.some(b=>b.id===i))}catch{return []}};
+function compare(){let pick=ids();const box=el('div'),go2=el('button',{type:'button',className:'go',textContent:'고른 책 비교하기',onclick(){if(pick.length<2)return toast('책을 두 권 이상 골라 주세요.');st.set('cw',JSON.stringify(pick));step(true)}});
+ const step=move=>{const l=pick.map(i=>books.find(b=>b.id===i));box.replaceChildren(hand(l.map(nm).join(' · ')+' 비교 받기',askCmp(l),'비교 저장하기',x=>{
+   const s=cut(x,['한 줄','공통점','비교','이런 분께','순서']),one=k=>(s[k]||[]).join(' ').trim(),rows=(s['비교']||[]).filter(v=>v.includes('|')&&!rule(v)).map(cells).filter(c=>c.length>l.length&&!/^(기준|항목|구분|비교.*|)$/.test(c[0])).map(c=>({aspect:c[0],cells:c.slice(1,l.length+1)})),pk=cells(one('이런 분께'));
+   if(!rows.length)return '비교 내용을 찾지 못했습니다. AI의 답을 처음부터 끝까지 복사해 주세요.';
+   const b={id:'m-'+Date.now().toString(36),mine:true,names:l.map(nm),title:l.map(nm).join(' · ')+' 비교',oneLine:one('한 줄'),common:one('공통점'),rows,pick:pk.length===l.length?pk:[],order:one('순서')};
+   if(!st.set('own',JSON.stringify([...own(),b])))return '이 브라우저에서는 저장할 수 없습니다.';st.set('cw','');location.hash=b.id;location.reload()}));if(move)box.scrollIntoView({block:'start'})};
+ if(pick.length>1)queueMicrotask(step);
+ return [el('h2',{textContent:'책 비교'}),cmps.length?el('section',{className:'list',style:'margin-top:14px'},...cmps.map(row)):null,
+  el('section',{},el('h3',{textContent:'새로 비교하기'}),el('p',{className:'note',style:'margin-bottom:8px',textContent:'책장에서 두 권이나 세 권을 고르세요. 없는 책은 찾기에서 먼저 꽂아 주세요.'}),el('div',{className:'chk'},...books.map(b=>el('label',{},el('input',{type:'checkbox',value:b.id,checked:pick.includes(b.id),onchange(e){box.replaceChildren();if(e.target.checked){if(pick.length>2){e.target.checked=false;return toast('세 권까지 고를 수 있습니다.')}pick.push(b.id)}else pick=pick.filter(i=>i!==b.id)}}),nm(b)))),el('div',{className:'r',style:'margin:18px 0 26px'},go2),box)]}
+const askRec=b=>`《${nm(b)}》${b.author?`(${b.author})`:''} 책과 함께 읽거나 비교하면 좋은 책 3권을 추천해 주세요. 한국어로 읽을 수 있고 실제로 있는 책만 골라 주세요. 하나는 비슷한 주장, 하나는 다른 시각, 하나는 실천에 도움이 되는 책이면 좋습니다. 꾸밈 없이 아래 형식 그대로만, 한 줄에 한 권씩 답해 주세요.
+
+[추천]
+책 제목 | 지은이 | 비슷한 주장 | 추천하는 이유 한 문장
+책 제목 | 지은이 | 다른 시각 | 추천하는 이유 한 문장
+책 제목 | 지은이 | 실천 | 추천하는 이유 한 문장`;
+function recs(b){const k='recs-'+b.id,box=el('div'),list=()=>{try{return A(JSON.parse(st.get(k)||'[]'))}catch{return []}};
+ const open=()=>{st.set('rw',b.id);box.replaceChildren(hand(`《${nm(b)}》와 읽을 책 추천받기`,askRec(b),'추천 저장하기',x=>{
+   const l=(cut(x,['추천'])['추천']||x.split(/\r?\n/)).filter(v=>v.includes('|')&&!rule(v)).map(cells).filter(c=>c.length>3&&c[0]!=='책 제목'&&c[0]!=='제목').slice(0,5).map(c=>({title:c[0].replace(/[《》]/g,''),author:c[1],how:c[2],why:c.slice(3).join(' ')}));
+   if(!l.length)return '추천 책을 찾지 못했습니다. AI의 답을 처음부터 끝까지 복사해 주세요.';
+   if(!st.set(k,JSON.stringify(l)))return '이 브라우저에서는 저장할 수 없습니다.';st.set('rw','');show()}))};
+ const show=()=>{const l=list();box.replaceChildren(...(l.length?[el('div',{className:'recs'},...l.map(r=>{const f=t=>t.replace(/\s/g,'').toLowerCase(),hit=books.find(x=>f(nm(x))===f(r.title));return el('div',{},el('b',{textContent:r.title}),el('p',{className:'meta',textContent:[r.author,r.how].filter(Boolean).join(' · ')}),P(r.why),el('button',{type:'button',textContent:hit?'책장에서 열기':'이 책 요약 받기',onclick(){if(hit)return go(hit.id);hold(r.title,true);go('find')}}))}))]:[]),el('button',{type:'button',className:'sub',textContent:l.length?'다른 책 추천받기':'추천 책 받기',onclick:open}))};
+ show();if(st.get('rw')===b.id&&!list().length)open();
+ return sec('함께 읽으면 좋은 책',box)}
 const memos=()=>{const l=D.filter(b=>st.get('memo-'+b.id).trim());return [el('h2',{textContent:'내 메모'}),el('p',{className:'note',style:'margin-top:8px',textContent:'이 휴대폰에만 저장됩니다. 다른 사람은 볼 수 없습니다.'}),el('section',{className:'list',style:'margin-top:14px'},...(l.length?l.map(b=>el('button',{type:'button',onclick:()=>go(b.id)},el('b',{textContent:b.title}),el('span',{textContent:st.get('memo-'+b.id)}))):[empty('아직 적은 메모가 없습니다. 책을 열고 맨 아래에 적어 보세요.')]))]};
 function home(){const q=el('p',{className:'q',id:'q'}),lab=el('p',{className:'meta',textContent:'오늘의 문구'}),g=el('button',{type:'button',className:'go'});
  const quote=()=>{const [t,b]=lines[qi];q.textContent=t;g.textContent=`《${nm(b)}》 읽기`;g.onclick=()=>go(b.id)};quote();
@@ -126,6 +175,7 @@ function home(){const q=el('p',{className:'q',id:'q'}),lab=el('p',{className:'me
  el('p',{className:'note',style:'margin-top:32px',textContent:'AI가 정리한 요약이라 틀릴 수 있습니다. 마음에 드는 책은 직접 읽어 보세요.'})]}
 function memo(b){const k='memo-'+b.id,n=el('p',{className:'note',textContent:'이 휴대폰에만 저장됩니다. 다른 사람은 볼 수 없습니다.'});
  const t=el('textarea',{id:'memo',value:st.get(k),maxLength:10000,placeholder:'떠오른 생각을 적어 보세요.',oninput(){n.textContent=st.set(k,t.value)?'이 휴대폰에 저장했습니다.':'이 브라우저에서는 메모를 저장할 수 없습니다.'}});t.setAttribute('aria-label','내 메모');return sec('내 메모',t,n)}
+const mineBox=b=>b.mine?el('section',{},el('p',{className:'note',style:'margin-bottom:12px',textContent:'내가 AI에서 받아 온 내용입니다. 이 휴대폰에만 있습니다.'}),el('button',{type:'button',id:'drop',textContent:b.names?'이 비교 지우기':'내 책장에서 빼기',onclick(e){if(e.target.dataset.sure){st.set('own',JSON.stringify(own().filter(x=>x.id!==b.id)));location.hash=b.names?'compare':'shelf';location.reload()}else{e.target.dataset.sure=1;e.target.textContent='한 번 더 누르면 지워집니다'}}})):null;
 function book(b){return [el('div',{className:'hd'},cover(books.indexOf(b)),el('div',{},el('h2',{textContent:b.title}),el('p',{className:'meta',style:'margin-top:8px',textContent:[b.author,b.publisher,b.year].filter(Boolean).join(' · ')}))),el('p',{className:'one',textContent:b.oneLine}),b.about?P(b.about):null,
  b.raw?el('p',{style:'white-space:pre-line',textContent:b.raw}):null,
  A(b.points).length?sec('핵심 내용',el('ol',{className:'pts'},...b.points.map(p=>el('li',{},el('b',{textContent:p.h}),P(p.t))))):null,
@@ -134,13 +184,13 @@ function book(b){return [el('div',{className:'hd'},cover(books.indexOf(b)),el('d
  A(b.thoughts).length?el('div',{className:'think'},...b.thoughts.map(t=>el('p',{className:'q',textContent:t})),el('p',{className:'note',textContent:'책의 뜻을 살려 새로 쓴 문구이며, 책 속 문장이 아닙니다.'})):null,
  A(b.apply).length?sec('이렇게 써 보세요',el('ul',{className:'say'},...b.apply.map(t=>el('li',{textContent:t})))):null,
  A(b.terms).length?sec('낱말 풀이',el('dl',{},...b.terms.flatMap(t=>[el('dt',{textContent:t.w}),el('dd',{textContent:t.d})]))):null,
- b.ending?el('section',{},el('details',{},el('summary',{textContent:'결말 보기'}),P(b.ending))):null,memo(b),
- b.mine?el('section',{},el('p',{className:'note',style:'margin-bottom:12px',textContent:'내가 AI에서 받아 온 요약입니다. 이 휴대폰에만 있습니다.'}),el('button',{type:'button',id:'drop',textContent:'내 책장에서 빼기',onclick(e){if(e.target.dataset.sure){st.set('own',JSON.stringify(own().filter(x=>x.id!==b.id)));location.hash='shelf';location.reload()}else{e.target.dataset.sure=1;e.target.textContent='한 번 더 누르면 빠집니다'}}})):null,
+ b.ending?el('section',{},el('details',{},el('summary',{textContent:'결말 보기'}),P(b.ending))):null,recs(b),memo(b),
+ mineBox(b),
  A(b.sources).length?el('section',{className:'src'},el('h3',{textContent:'참고한 곳'}),...b.sources.filter(s=>/^https?:\/\//.test(s.url)).map(s=>el('a',{href:s.url,target:'_blank',rel:'noopener',textContent:s.title}))):null]}
 function cmp(b){const ps=c=>b.names.map((n,i)=>el('p',{},el('b',{textContent:n}),A(c)[i]||''));
  return [el('h2',{textContent:b.title}),el('p',{className:'one',textContent:b.oneLine}),b.common?sec('공통점',P(b.common)):null,
  sec('한눈에 비교',el('div',{className:'vs'},...A(b.rows).map(r=>el('div',{},el('h4',{textContent:r.aspect}),...ps(r.cells))),A(b.pick).length?el('div',{},el('h4',{textContent:'이런 분께'}),...ps(b.pick)):null)),
- b.order?el('section',{className:'easy'},el('h3',{textContent:'어느 책부터 읽을까요?'}),P(b.order)):null,memo(b)]}
+ b.order?el('section',{className:'easy'},el('h3',{textContent:'어느 책부터 읽을까요?'}),P(b.order)):null,memo(b),mineBox(b)]}
 const Y={},TAB={'':home,find,shelf,compare,memo:memos};let at=null;
 function draw(){const h=location.hash.slice(1),b=D.find(x=>x.id===h),r=b||TAB[h]?h:'';at=r;
  $('home').hidden=r!=='';$('back').hidden=!b;$('back').textContent=b&&b.names?'비교로':'책장으로';$('back').onclick=()=>go(b&&b.names?'compare':'shelf');$('ttl').hidden=!!b;
