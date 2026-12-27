@@ -77,7 +77,9 @@ const nm=b=>b.title.replace(/\s*\([^)]*(에디션|개정|기념|양장)[^)]*\)/g
 $('shelf').append(...[0,1].map(i=>{const e=el('i');e.style.cssText=`width:${[30,38][i]}px;height:${[118,142][i]}px;background:${['#5fa3a0','#8c3b4a'][i]}`;return e}),...books.map((b,i)=>{const e=el('button',{type:'button',title:b.title,onclick:()=>go(b.id)},el('span',{textContent:nm(b)}));e.style.cssText=`background:${COL[i%6][0]};color:${COL[i%6][1]};height:${[176,196,184,168][i%4]}px`;return e}),...[0,1].map(i=>{const e=el('i');e.style.cssText=`width:${[34,28][i]}px;height:${[126,150][i]}px;background:${['#e9c9a0','#d9583f'][i]}`;return e}));
 const row=b=>el('button',{type:'button',onclick:()=>go(b.id)},el('b',{textContent:nm(b)}),el('span',{textContent:b.oneLine}));
 // 요약, 비교, 추천을 바로 해 주는 같은 이름의 앱 (각자 Claude 계정으로 사용)
-const APP='https://claude.ai/artifact/WJzhcYAM7a2U5uUhcdfAVV';
+const PAGE='https://claude.ai/artifact/WJzhcYAM7a2U5uUhcdfAVV';
+// 안드로이드에서는 Claude 앱이 링크를 가로채 확인 창을 띄우므로 크롬으로 바로 엶
+const APP=/Android/.test(navigator.userAgent)?PAGE.replace('https:','intent:')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(PAGE)+';end':PAGE;
 const open=(h,t,label)=>[el('div',{className:'easy steps'},el('h3',{textContent:h}),P(t)),el('div',{className:'r',style:'margin-top:16px'},el('a',{className:'go',href:APP,style:'text-decoration:none;display:inline-flex;align-items:center;justify-content:center',textContent:label}))];
 const empty=t=>el('p',{className:'meta',textContent:t});
 const shelf=()=>[el('h2',{textContent:'책장'}),el('section',{className:'covers',style:'margin-top:22px'},...books.map((b,i)=>el('button',{type:'button',onclick:()=>go(b.id)},cover(i),el('b',{textContent:nm(b)}),el('span',{textContent:b.author}))))];
