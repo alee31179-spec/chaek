@@ -34,7 +34,8 @@ h1{font:700 34px/1.25 'Gowun Batang','Noto Serif KR',serif;margin:0 0 4px}p{marg
 <a class="sub" href="../">설치하지 않고 바로 보기</a>
 </main><script>
 {
-const $=i=>document.getElementById(i),ua=navigator.userAgent,here=location.origin+location.pathname;
+const $=i=>document.getElementById(i),ua=navigator.userAgent,me=/[?&]me=1/.test(location.search),here=location.origin+location.pathname+(me?'?me=1':'');
+if(me)try{localStorage.setItem('chaek-me','1')}catch{}
 const ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),and=/Android/.test(ua),kakao=/KAKAOTALK/i.test(ua),inapp=kakao||/NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|BAND\/|; wv\)/i.test(ua);
 const say=t=>$('lead').textContent=t,how=(t,l)=>{$('howt').textContent=t;$('steps').replaceChildren(...l.map(x=>{const e=document.createElement('li');e.textContent=x;return e}));$('how').hidden=false};
 const out=(t,h)=>{$('out').textContent=t;$('out').href=h;$('out').hidden=false};

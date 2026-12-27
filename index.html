@@ -80,9 +80,13 @@ const empty=t=>el('p',{className:'meta',textContent:t});
 const shelf=()=>[el('h2',{textContent:'책장'}),el('section',{className:'covers',style:'margin-top:22px'},...books.map((b,i)=>el('button',{type:'button',onclick:()=>go(b.id)},cover(i),el('b',{textContent:nm(b)}),el('span',{textContent:b.author}))))];
 const compare=()=>[el('h2',{textContent:'책 비교'}),cmps.length?el('section',{className:'list',style:'margin-top:14px'},...cmps.map(row)):empty('아직 비교한 책이 없습니다.')];
 const memos=()=>{const l=D.filter(b=>st.get('memo-'+b.id).trim());return [el('h2',{textContent:'내 메모'}),el('p',{className:'note',style:'margin-top:8px',textContent:'이 휴대폰에만 저장됩니다. 다른 사람은 볼 수 없습니다.'}),el('section',{className:'list',style:'margin-top:14px'},...(l.length?l.map(b=>el('button',{type:'button',onclick:()=>go(b.id)},el('b',{textContent:b.title}),el('span',{textContent:st.get('memo-'+b.id)}))):[empty('아직 적은 메모가 없습니다. 책을 열고 맨 아래에 적어 보세요.')]))]};
+// 주인용 링크(?me=1)로 연 휴대폰에서만 요약 단추를 보임. 안드로이드는 Claude 앱이 링크를 가로채지 않게 크롬으로 엶
+if(/[?&]me=1/.test(location.search))st.set('me','1');
+const MY='https://claude.ai/artifact/FxXEWZiT1svJsXttFipNhu',myUrl=/Android/.test(navigator.userAgent)?MY.replace('https:','intent:')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(MY)+';end':MY;
+const mine=()=>st.get('me')?el('div',{className:'r',style:'margin:0 0 28px'},el('a',{className:'go',id:'my',href:myUrl,style:'text-decoration:none;display:flex;align-items:center;justify-content:center',textContent:'새 책 요약하기'})):null;
 function home(){const q=el('p',{className:'q',id:'q'}),lab=el('p',{className:'meta',textContent:'오늘의 문구'}),g=el('button',{type:'button',className:'go'});
  const quote=()=>{const [t,b]=lines[qi];q.textContent=t;g.textContent=`《${nm(b)}》 읽기`;g.onclick=()=>go(b.id)};quote();
- return [el('div',{},lab,q,el('div',{className:'r'},g,el('button',{type:'button',className:'sub',id:'next',textContent:'다른 문구',onclick(){qi=(qi+1)%lines.length;lab.textContent='생각해 볼 문구';quote()}}))),
+ return [mine(),el('div',{},lab,q,el('div',{className:'r'},g,el('button',{type:'button',className:'sub',id:'next',textContent:'다른 문구',onclick(){qi=(qi+1)%lines.length;lab.textContent='생각해 볼 문구';quote()}}))),
  matchMedia('(display-mode: standalone)').matches||navigator.standalone?null:el('section',{},ask?el('button',{type:'button',className:'go',id:'inst',style:'width:100%;margin-bottom:14px',textContent:'앱으로 설치하기',onclick(){ask.prompt();ask.userChoice.then(()=>{ask=null;draw()})}}):null,el('details',{id:'add'},el('summary',{textContent:'휴대폰 첫 화면에 앱처럼 두는 방법'}),
   P('카카오톡이나 네이버 앱에서 열었다면, 먼저 메뉴에서 "다른 브라우저로 열기"를 눌러 크롬이나 삼성 인터넷으로 여세요.'),
   el('p',{style:'padding-top:12px'},el('b',{textContent:'삼성 인터넷'}),' 아래쪽 메뉴(줄 세 개)에서 "현재 페이지 추가", "홈 화면", "추가"를 차례로 누릅니다.'),
