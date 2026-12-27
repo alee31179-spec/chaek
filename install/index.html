@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>책 한눈에 설치하기</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d2b33">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="책 한눈에">
+<meta name="description" content="책 한 권의 핵심을 짧고 쉽게 읽는 책장">
+<meta property="og:type" content="website">
+<meta property="og:title" content="책 한눈에">
+<meta property="og:description" content="책 한 권의 핵심을 짧고 쉽게 읽는 책장. 눌러서 휴대폰에 설치하세요.">
+<meta property="og:image" content="https://alee31179-spec.github.io/chaek/og.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#0d2b33;color:#f4f0df;font:18px/1.7 'IBM Plex Sans KR','Noto Sans KR',sans-serif;word-break:keep-all}
+main{max-width:460px;margin:auto;padding:52px 24px calc(40px + env(safe-area-inset-bottom))}
+.id{display:flex;gap:20px;align-items:center;margin-bottom:30px}.id img{width:104px;height:104px;border-radius:24px;box-shadow:0 0 0 1px #2b525b}
+h1{font:700 34px/1.25 'Gowun Batang','Noto Serif KR',serif;margin:0 0 4px}p{margin:0}.soft{color:#a9c4c6}
+.go,.sub{display:flex;align-items:center;justify-content:center;width:100%;min-height:60px;border-radius:30px;font:inherit;font-weight:700;font-size:20px;text-decoration:none;cursor:pointer}
+.go{background:#ff9a86;color:#1d1512;border:0;margin:20px 0 12px}.sub{color:#f4f0df;border:1.5px solid #a9c4c6;min-height:52px;font-size:18px;margin-top:26px}
+.card{margin-top:20px;background:#f4f0df;color:#14282d;border-radius:8px;padding:22px 22px 22px 24px}.card h2{font-size:20px;margin:0 0 8px}ol{margin:0;padding-left:1.3em}li+li{margin-top:8px}
+:focus-visible{outline:3px solid #ffc2b5;outline-offset:3px}
+</style></head><body><main>
+<div class="id"><img src="../icon-512.png" alt="책 세 권과 달이 그려진 앱 아이콘"><div><h1>책 한눈에</h1><p class="soft">짧고 쉽게 읽는 책장</p></div></div>
+<p id="lead"></p>
+<a class="go" id="out" hidden></a>
+<button class="go" id="inst" type="button" hidden>앱 설치하기</button>
+<div class="card" id="how" hidden><h2 id="howt"></h2><ol id="steps"></ol></div>
+<a class="sub" href="../">설치하지 않고 바로 보기</a>
+</main><script>
+{
+const $=i=>document.getElementById(i),ua=navigator.userAgent,here=location.origin+location.pathname;
+const ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),and=/Android/.test(ua),kakao=/KAKAOTALK/i.test(ua),inapp=kakao||/NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|BAND\/|; wv\)/i.test(ua);
+const say=t=>$('lead').textContent=t,how=(t,l)=>{$('howt').textContent=t;$('steps').replaceChildren(...l.map(x=>{const e=document.createElement('li');e.textContent=x;return e}));$('how').hidden=false};
+const out=(t,h)=>{$('out').textContent=t;$('out').href=h;$('out').hidden=false};
+const iosSteps=['화면 아래쪽 또는 점 세 개 메뉴에서 공유 버튼을 누릅니다.','목록을 내려 "홈 화면에 추가"를 누릅니다.','오른쪽 위 "추가"를 누릅니다.'];
+let done=false;
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)location.replace('../');
+else if(inapp&&and){say('먼저 크롬에서 열어 주세요. 그다음 화면에서 바로 설치할 수 있습니다.');out('크롬에서 열기','intent://'+here.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end');how('버튼이 안 되면',['오른쪽 위나 아래의 메뉴를 누릅니다.','"다른 브라우저로 열기"를 누르고 크롬을 고릅니다.'])}
+else if(inapp&&ios){say('먼저 사파리에서 열어 주세요. 그다음 화면에서 설치 방법을 알려 드립니다.');if(kakao)out('사파리에서 열기','kakaotalk://web/openExternal?url='+encodeURIComponent(here));how(kakao?'버튼이 안 되면':'사파리에서 여는 방법',['화면의 메뉴나 공유 버튼을 누릅니다.','"Safari로 열기" 또는 "다른 브라우저로 열기"를 누릅니다.'])}
+else if(ios){say('아래 순서대로 누르면 홈 화면에 아이콘이 생깁니다.');how('아이폰에 설치하기',iosSteps)}
+else if(and){say('설치 준비를 하고 있습니다.');
+ const manual=()=>{if(done)return;say('아래 순서대로 누르면 홈 화면에 아이콘이 생깁니다. 이미 설치하셨다면 홈 화면에서 "책 한눈에"를 눌러 주세요.');/SamsungBrowser/.test(ua)?how('삼성 인터넷에서 설치하기',['아래쪽 줄 세 개 메뉴를 누릅니다.','"현재 페이지 추가"를 누르고 "홈 화면"을 고릅니다.','"추가"를 누릅니다.']):how('크롬에서 설치하기',['오른쪽 위 점 세 개를 누릅니다.','"홈 화면에 추가"를 누릅니다.','"설치"를 누릅니다.'])};
+ setTimeout(manual,4000)}
+else{say('휴대폰에서 이 주소를 열면 홈 화면에 설치할 수 있습니다.')}
+let ask;
+addEventListener('beforeinstallprompt',e=>{if(!and||inapp)return;e.preventDefault();ask=e;done=true;$('how').hidden=true;$('inst').hidden=false;say('버튼을 누르고 "설치"를 고르면 홈 화면에 이 아이콘이 생깁니다.')});
+$('inst').onclick=async()=>{if(!ask)return;ask.prompt();const r=await ask.userChoice;ask=null;$('inst').hidden=true;if(r.outcome!=='accepted')say('설치를 취소했습니다. 다시 하려면 이 화면을 새로 열어 주세요.')};
+addEventListener('appinstalled',()=>{done=true;$('inst').hidden=true;$('how').hidden=true;say('설치했습니다. 홈 화면에서 "책 한눈에"를 눌러 보세요.')});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('../sw.js',{scope:'../'});
+}
+</script></body></html>
