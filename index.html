@@ -78,8 +78,7 @@ $('shelf').append(...[0,1].map(i=>{const e=el('i');e.style.cssText=`width:${[30,
 const row=b=>el('button',{type:'button',onclick:()=>go(b.id)},el('b',{textContent:nm(b)}),el('span',{textContent:b.oneLine}));
 // 요약, 비교, 추천을 바로 해 주는 같은 이름의 앱 (각자 Claude 계정으로 사용)
 const APP='https://claude.ai/artifact/WJzhcYAM7a2U5uUhcdfAVV';
-const open=(h,t,label)=>[el('div',{className:'easy steps'},el('h3',{textContent:h}),P(t)),el('div',{className:'r',style:'margin-top:16px'},el('a',{className:'go',href:APP,target:'_blank',rel:'noopener',style:'text-decoration:none;display:inline-flex;align-items:center;justify-content:center',textContent:label}))];
-const find=()=>[el('h2',{textContent:'책 찾기'}),el('section',{style:'margin-top:18px'},...open('이름이나 사진만 넣으면 바로 요약됩니다','버튼을 누르면 요약 화면이 열립니다. Claude에 로그인한 뒤 책 이름을 적거나 표지 사진을 고르세요. 요약과 조언이 자동으로 나오고, 그 화면의 책장에 저장됩니다.','책 요약하러 가기'))];
+const open=(h,t,label)=>[el('div',{className:'easy steps'},el('h3',{textContent:h}),P(t)),el('div',{className:'r',style:'margin-top:16px'},el('a',{className:'go',href:APP,style:'text-decoration:none;display:inline-flex;align-items:center;justify-content:center',textContent:label}))];
 const empty=t=>el('p',{className:'meta',textContent:t});
 const shelf=()=>[el('h2',{textContent:'책장'}),el('section',{className:'covers',style:'margin-top:22px'},...books.map((b,i)=>el('button',{type:'button',onclick:()=>go(b.id)},cover(i),el('b',{textContent:nm(b)}),el('span',{textContent:b.author}))))];
 const compare=()=>[el('h2',{textContent:'책 비교'}),cmps.length?el('section',{className:'list',style:'margin-top:14px'},...cmps.map(row)):null,
@@ -112,14 +111,14 @@ function cmp(b){const ps=c=>b.names.map((n,i)=>el('p',{},el('b',{textContent:n})
  return [el('h2',{textContent:b.title}),el('p',{className:'one',textContent:b.oneLine}),b.common?sec('공통점',P(b.common)):null,
  sec('한눈에 비교',el('div',{className:'vs'},...A(b.rows).map(r=>el('div',{},el('h4',{textContent:r.aspect}),...ps(r.cells))),A(b.pick).length?el('div',{},el('h4',{textContent:'이런 분께'}),...ps(b.pick)):null)),
  b.order?el('section',{className:'easy'},el('h3',{textContent:'어느 책부터 읽을까요?'}),P(b.order)):null,memo(b),mineBox(b)]}
-const Y={},TAB={'':home,find,shelf,compare,memo:memos};let at=null;
+const Y={},TAB={'':home,shelf,compare,memo:memos};let at=null;
 function draw(){const h=location.hash.slice(1),b=D.find(x=>x.id===h),r=b||TAB[h]?h:'';at=r;
  $('home').hidden=r!=='';$('back').hidden=!b;$('back').textContent=b&&b.names?'비교로':'책장으로';$('back').onclick=()=>go(b&&b.names?'compare':'shelf');$('ttl').hidden=!!b;
  const tab=b?(b.names?'compare':'shelf'):r;for(const e of document.querySelectorAll('nav button'))e.dataset.go===tab?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current');
  $('m').replaceChildren(...(b?(b.names?cmp(b):book(b)):TAB[r]()).filter(Boolean));scrollTo(0,b?0:Y[r]||0)}
 addEventListener('scroll',()=>{if(at!==null&&location.hash.slice(1)===at)Y[at]=scrollY},{passive:true});
-for(const e of document.querySelectorAll('nav button'))e.onclick=()=>{Y[e.dataset.go]=0;at===e.dataset.go?scrollTo(0,0):go(e.dataset.go)};
-$('ask').onclick=()=>window.open(APP,'_blank','noopener');addEventListener('hashchange',draw);
+for(const e of document.querySelectorAll('nav button'))e.onclick=()=>{if(e.dataset.go==='find'){location.href=APP;return}Y[e.dataset.go]=0;at===e.dataset.go?scrollTo(0,0):go(e.dataset.go)};
+$('ask').onclick=()=>{location.href=APP};addEventListener('hashchange',draw);
 const size=on=>{$('m').style.zoom=on?1.2:1;$('big').textContent=on?'글자 보통':'글자 크게';$('big').setAttribute('aria-pressed',on)};let on=st.get('big')==='1';
 $('big').onclick=()=>{on=!on;st.set('big',on?'1':'');size(on)};
 size(on);draw();
